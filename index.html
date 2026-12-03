@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shenanigans TD Values — Official Value List</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #0f1016; color: #ffffff; padding: 20px; }
+    header { text-align: center; margin-bottom: 25px; }
+    h1 { font-size: 2rem; color: #ff4757; letter-spacing: 1px; margin-bottom: 8px; }
+    .subtitle { color: #a4b0be; font-size: 0.95rem; margin-bottom: 15px; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 25px; }
+    input[type="text"] {
+      padding: 10px 15px; border-radius: 8px; border: 1px solid #2f3542;
+      background: #1a1b26; color: white; width: 260px; font-size: 0.95rem;
+    }
+    .filter-btn {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid #2f3542;
+      background: #1a1b26; color: #dfe4ea; cursor: pointer; font-weight: 600; transition: 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active { background: #ff4757; border-color: #ff4757; color: white; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px; max-width: 1200px; margin: 0 auto;
+    }
+    .card {
+      background: #1a1b26; border: 2px solid #2f3542; border-radius: 14px;
+      padding: 18px; text-align: center; transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-6px); border-color: #ff4757; }
+    .rarity {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: bold; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .Basic { background: #57606f; }
+    .Rare { background: #1e90ff; }
+    .Epic { background: #9b59b6; }
+    .Legendary { background: #f1c40f; color: #000; }
+    .Mythic { background: #e84393; }
+    .Special { background: #ff4757; }
+    .Exclusive { background: #00d2d3; color: #000; }
+    .unit-name { font-size: 1.2rem; font-weight: bold; margin-bottom: 12px; }
+    .stat { font-size: 0.95rem; color: #ced6e0; margin: 6px 0; }
+    .stat span { font-weight: bold; color: #ffffff; }
+    .status-Rising { color: #2ed573 !important; }
+    .status-Overpaid { color: #ffa502 !important; }
+    .status-Stable { color: #70a1ff !important; }
+    footer { text-align: center; margin-top: 35px; color: #747d8c; font-size: 0.85rem; }
+    footer a { color: #ff4757; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SHENANIGANS TD — OFFICIAL VALUE LIST</h1>
+    <p class="subtitle">Updated by Value Team • All Unit Values, Demand & Status</p>
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search unit name..." />
+      <button class="filter-btn active" data-rarity="ALL">All</button>
+      <button class="filter-btn" data-rarity="Special">Special</button>
+      <button class="filter-btn" data-rarity="Exclusive">Exclusive</button>
+      <button class="filter-btn" data-rarity="Mythic">Mythic</button>
+      <button class="filter-btn" data-rarity="Legendary">Legendary</button>
+      <button class="filter-btn" data-rarity="Epic">Epic</button>
+      <button class="filter-btn" data-rarity="Rare">Rare</button>
+      <button class="filter-btn" data-rarity="Basic">Basic</button>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <p>Backup Spreadsheet: <a href="https://clck.ru" target="_blank">Open Google Sheets Database</a></p>
+  </footer>
+
+  <script>
+    const units = [
+      { name: "Sukuna", rarity: "Special", value: 700, demand: 10, status: "Overpaid" },
+      { name: "Register", rarity: "Special", value: 600, demand: 9, status: "Overpaid" },
+      { name: "Gojo", rarity: "Special", value: 400, demand: 10, status: "Stable" },
+      { name: "Yuki", rarity: "Special", value: 250, demand: 8, status: "Stable" },{ name: "Toji", rarity: "Exclusive", value: 320, demand: 9, status: "Rising" },
+      { name: "Mei Mei", rarity: "Exclusive", value: 270, demand: 7, status: "Stable" },
+      { name: "Hakari", rarity: "Exclusive", value: 220, demand: 8, status: "Rising" },
+      { name: "Explosive Man", rarity: "Exclusive", value: 200, demand: 7, status: "Rising" },
+      { name: "Guy with Cuffs", rarity: "Exclusive", value: 7, demand: 8, status: "Rising" },
+      { name: "Higuruma", rarity: "Mythic", value: 200, demand: 8, status: "Rising" },
+      { name: "Mahito", rarity: "Mythic", value: 170, demand: 8, status: "Stable" },
+      { name: "Megumi", rarity: "Mythic", value: 120, demand: 7, status: "Stable" },
+      { name: "Aoi Todo", rarity: "Mythic", value: 100, demand: 7, status: "Stable" },
+      { name: "Vessel", rarity: "Legendary", value: 10, demand: 7, status: "Stable" },
+      { name: "Manipulation Blood", rarity: "Legendary", value: 8, demand: 6, status: "Stable" },
+      { name: "Lucky Coward", rarity: "Epic", value: 5, demand: 4, status: "Stable" },
+      { name: "Beginner Manga", rarity: "Epic", value: 4, demand: 5, status: "Stable" },
+      { name: "Weapon Master", rarity: "Epic", value: 3, demand: 5, status: "Stable" },
+      { name: "Machine", rarity: "Epic", value: 3, demand: 6, status: "Stable" },
+      { name: "Finger-Bearer", rarity: "Rare", value: 2, demand: 3, status: "Stable" },
+      { name: "Nanami", rarity: "Rare", value: 1, demand: 2, status: "Stable" },
+      { name: "The Transformed Man", rarity: "Basic", value: 0.5, demand: 2, status: "Stable" },
+      { name: "Weapon Welder", rarity: "Basic", value: 0, demand: 1, status: "Stable" },
+      { name: "Dummy", rarity: "Basic", value: 0, demand: 1, status: "Stable" }
+    ];
+
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    let currentRarity = "ALL";
+
+    function render() {
+      const query = searchInput.value.toLowerCase();
+      grid.innerHTML = "";
+      units
+        .filter(u => (currentRarity === "ALL" || u.rarity === currentRarity) && u.name.toLowerCase().includes(query))
+        .forEach(u => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="rarity ${u.rarity}">${u.rarity}</div>
+            <div class="unit-name">${u.name}</div>
+            <div class="stat">Value: <span>${u.value}</span></div>
+            <div class="stat">Demand: <span>${u.demand}/10</span></div>
+            <div class="stat">Status: <span class="status-${u.status}">${u.status}</span></div>
+          `;
+          grid.appendChild(card);
+        });
+    }
+
+    searchInput.addEventListener("input", render);
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRarity = btn.dataset.rarity;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
